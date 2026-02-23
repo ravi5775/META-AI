@@ -1,0 +1,132 @@
+# ============================================
+# CORE DATA SCIENCE & VISUALIZATION
+# ============================================
+numpy>=1.24.0
+pandas>=2.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+plotly>=5.14.0
+
+# ============================================
+# MACHINE LEARNING FRAMEWORKS
+# ============================================
+scikit-learn>=1.3.0
+xgboost>=1.7.0
+lightgbm>=4.0.0
+catboost>=1.2.0
+
+# ============================================
+# DEEP LEARNING FRAMEWORKS
+# ============================================
+torch>=2.0.0
+tensorflow>=2.13.0
+keras>=2.13.0
+pytorch-tabnet>=4.0.0
+
+# ============================================
+# HYPERPARAMETER OPTIMIZATION
+# ============================================
+optuna>=3.2.0
+
+# ============================================
+# EXPLAINABILITY & INTERPRETABILITY
+# ============================================
+shap>=0.42.0
+lime>=0.2.0.1
+
+# ============================================
+# MLOPS & EXPERIMENT TRACKING
+# ============================================
+mlflow>=2.5.0
+dvc>=3.0.0
+wandb>=0.15.0
+
+# ============================================
+# WEB FRAMEWORKS & DEPLOYMENT
+# ============================================
+fastapi>=0.100.0
+uvicorn>=0.23.0
+flask>=2.3.0
+streamlit>=1.25.0
+gradio>=3.40.0
+
+# ============================================
+# CONTAINERIZATION & ORCHESTRATION
+# ============================================
+docker>=6.1.0
+python-dotenv>=1.0.0
+
+# ============================================
+# DATABASES
+# ============================================
+# MySQL
+mysql-connector-python>=8.1.0
+pymysql>=1.1.0
+
+# PostgreSQL
+psycopg2-binary>=2.9.0
+sqlalchemy>=2.0.0
+
+# MongoDB
+pymongo>=4.4.0
+
+# ============================================
+# LLM & NLP LIBRARIES
+# ============================================
+# Hugging Face
+transformers>=4.30.0
+datasets>=2.10.0
+tokenizers>=0.13.0
+sentence-transformers>=2.2.0
+
+# OpenAI
+openai>=1.0.0
+
+# LangChain
+langchain>=0.0.300
+langchain-openai>=0.1.0
+langchain-community>=0.0.20
+
+# ============================================
+# VECTOR DATABASES & RAG
+# ============================================
+faiss-cpu>=1.7.4
+chromadb>=0.4.0
+pinecone-client>=2.2.0
+
+# ============================================
+# CLOUD PLATFORM SDKs
+# ============================================
+# AWS
+boto3>=1.28.0
+sagemaker>=2.175.0
+
+# Google Cloud Platform
+google-cloud-aiplatform>=1.30.0
+google-cloud-storage>=2.10.0
+
+# Microsoft Azure
+azure-ai-ml>=1.10.0
+azure-storage-blob>=12.17.0
+
+# ============================================
+# UTILITIES & HELPERS
+# ============================================
+joblib>=1.3.0
+pyyaml>=6.0
+requests>=2.31.0
+tqdm>=4.65.0
+pydantic>=2.0.0
+python-multipart>=0.0.6
+
+# ============================================
+# MULTI-AGENT FRAMEWORKS
+# ============================================
+crewai>=0.1.0
+
+# ============================================
+# ADDITIONAL SPECIALIZED LIBRARIES
+# ============================================
+pillow>=10.0.0
+scipy>=1.11.0
+statsmodels>=0.14.0

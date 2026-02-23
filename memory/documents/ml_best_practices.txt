@@ -1,0 +1,4 @@
+Accuracy is misleading for imbalanced datasets.
+F1-score provides a balance between precision and recall.
+Simpler models often generalize better on small datasets.
+Model stability across multiple runs is critical for trust.

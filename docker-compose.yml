@@ -1,0 +1,215 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # STREAMLIT UI
+  # ==========================================
+  streamlit:
+    build:
+      context: .
+      target: production
+    container_name: meta-ai-streamlit
+    ports:
+      - "8501:8501"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ENVIRONMENT=production
+    volumes:
+      - ./data:/app/data
+      - ./mlruns:/app/mlruns
+      - ./vector_db:/app/vector_db
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0
+    depends_on:
+      - mysql
+      - postgres
+      - mongodb
+      - mlflow
+    networks:
+      - meta-ai-network
+    restart: unless-stopped
+
+  # ==========================================
+  # FASTAPI SERVER
+  # ==========================================
+  api:
+    build:
+      context: .
+      target: production
+    container_name: meta-ai-api
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - API_KEYS=${API_KEYS:-dev-key-123}
+      - ENVIRONMENT=production
+    volumes:
+      - ./data:/app/data
+      - ./mlruns:/app/mlruns
+    command: uvicorn api.fastapi_server:app --host 0.0.0.0 --port 8000 --reload
+    depends_on:
+      - mysql
+      - postgres
+      - mongodb
+    networks:
+      - meta-ai-network
+    restart: unless-stopped
+
+  # ==========================================
+  # GRADIO DEMO
+  # ==========================================
+  gradio:
+    build:
+      context: .
+      target: production
+    container_name: meta-ai-gradio
+    ports:
+      - "7860:7860"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - ./data:/app/data
+    command: python interface/gradio_demo.py
+    networks:
+      - meta-ai-network
+    restart: unless-stopped
+
+  # ==========================================
+  # MLFLOW TRACKING SERVER
+  # ==========================================
+  mlflow:
+    build:
+      context: .
+      target: dependencies
+    container_name: meta-ai-mlflow
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/app/mlruns
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlruns
+    networks:
+      - meta-ai-network
+    restart: unless-stopped
+
+  # ==========================================
+  # MYSQL DATABASE
+  # ==========================================
+  mysql:
+    image: mysql:8.0
+    container_name: meta-ai-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-rootpassword}
+      - MYSQL_DATABASE=meta_ai_builder
+      - MYSQL_USER=meta_ai_user
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-userpassword}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - meta-ai-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # POSTGRESQL DATABASE
+  # ==========================================
+  postgres:
+    image: postgres:15
+    container_name: meta-ai-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=meta_ai_builder
+      - POSTGRES_USER=meta_ai_user
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-userpassword}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - meta-ai-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meta_ai_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # MONGODB DATABASE
+  # ==========================================
+  mongodb:
+    image: mongo:6.0
+    container_name: meta-ai-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-adminpassword}
+      - MONGO_INITDB_DATABASE=meta_ai_builder
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - meta-ai-network
+    restart: unless-stopped
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # REDIS (for caching)
+  # ==========================================
+  redis:
+    image: redis:7-alpine
+    container_name: meta-ai-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - meta-ai-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # NGINX (reverse proxy)
+  # ==========================================
+  nginx:
+    image: nginx:alpine
+    container_name: meta-ai-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - streamlit
+      - api
+      - gradio
+    networks:
+      - meta-ai-network
+    restart: unless-stopped
+
+# ==========================================
+# VOLUMES
+# ==========================================
+volumes:
+  mysql-data:
+  postgres-data:
+  mongodb-data:
+  redis-data:
+
+# ==========================================
+# NETWORKS
+# ==========================================
+networks:
+  meta-ai-network:
+    driver: bridge

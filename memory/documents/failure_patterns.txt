@@ -1,0 +1,3 @@
+Models trained on small datasets are prone to overfitting.
+False negatives are especially dangerous in healthcare domains.
+High variance across runs indicates unreliable models.
